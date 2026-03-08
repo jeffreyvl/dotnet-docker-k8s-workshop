@@ -1,0 +1,6 @@
+@Workshop.BasicApi_HostAddress = http://localhost:5292
+
+GET {{Workshop.BasicApi_HostAddress}}/whoami
+Accept: application/json
+
+###

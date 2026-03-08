@@ -1,0 +1,80 @@
+# =============================================================================
+# deployment.yaml  -  Deploys Workshop.SecureApi with 3 replicas
+#
+# KEY CONCEPTS DEMONSTRATED:
+#   - replicas: 3        → Horizontal scaling (3 pods run concurrently)
+#   - livenessProbe      → Kubernetes restarts a pod if /healthz stops responding
+#   - readinessProbe     → Kubernetes only routes traffic to pods that are ready
+#   - resources          → CPU/Memory requests & limits (quality of service)
+#   - envFrom secretRef  → Injects all keys from the vault-secret Secret as env vars
+#
+# Apply:  kubectl apply -f deployment.yaml
+# Watch:  kubectl get pods -w
+# Delete a pod to see self-healing:
+#         kubectl delete pod <pod-name>
+# =============================================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: secure-api-deployment
+  labels:
+    app: secure-api
+    stage: "3"
+spec:
+  replicas: 3                          # Run 3 identical pods
+
+  selector:
+    matchLabels:
+      app: secure-api
+
+  template:
+    metadata:
+      labels:
+        app: secure-api
+    spec:
+      containers:
+        - name: secure-api
+          # Replace with your actual image name after pushing to a registry.
+          # e.g.: docker.io/yourusername/secure-api:v1
+          image: workshop/secure-api:v1
+          imagePullPolicy: IfNotPresent  # use local image when available (Rancher Desktop)
+
+          ports:
+            - containerPort: 8080
+              protocol: TCP
+
+          # ---------------------------------------------------------------
+          # Environment variables - inject all keys from the Kubernetes Secret
+          # ---------------------------------------------------------------
+          envFrom:
+            - secretRef:
+                name: vault-secret      # defined in secret.yaml
+
+          # ---------------------------------------------------------------
+          # Health probes
+          # ---------------------------------------------------------------
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 3
+
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 3
+            periodSeconds: 5
+
+          # ---------------------------------------------------------------
+          # Resource requests & limits
+          # ---------------------------------------------------------------
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "250m"
+              memory: "256Mi"

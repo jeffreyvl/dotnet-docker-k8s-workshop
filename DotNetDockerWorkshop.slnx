@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Workshop.BasicApi/Workshop.BasicApi.csproj" />
+  <Project Path="Workshop.DataApi/Workshop.DataApi.csproj" />
+  <Project Path="Workshop.SecureApi/Workshop.SecureApi.csproj" />
+</Solution>

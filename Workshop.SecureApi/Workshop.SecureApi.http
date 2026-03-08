@@ -1,0 +1,11 @@
+@Workshop.SecureApi_HostAddress = http://localhost:5126
+
+GET {{Workshop.SecureApi_HostAddress}}/healthz
+Accept: application/json
+
+###
+
+GET {{Workshop.SecureApi_HostAddress}}/secret
+Accept: application/json
+
+###

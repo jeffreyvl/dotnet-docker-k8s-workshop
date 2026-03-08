@@ -1,0 +1,6 @@
+@Workshop.DataApi_HostAddress = http://localhost:5020
+
+GET {{Workshop.DataApi_HostAddress}}/status
+Accept: application/json
+
+###

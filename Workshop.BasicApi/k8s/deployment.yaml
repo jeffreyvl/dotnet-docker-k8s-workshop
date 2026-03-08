@@ -1,0 +1,69 @@
+# =============================================================================
+# deployment.yaml  -  Deploys Workshop.BasicApi with 3 replicas
+#
+# KEY CONCEPTS DEMONSTRATED (Task 1 - Scaling):
+#   - replicas: 3        → Three pods run concurrently
+#   - livenessProbe      → Kubernetes restarts a pod if /whoami stops responding
+#   - readinessProbe     → Only ready pods receive traffic
+#   - resources          → CPU/Memory requests & limits
+#
+# After applying, scale to 5 and refresh /whoami to see different Pod IDs:
+#   kubectl scale deployment basic-api-deployment --replicas=5
+#   curl http://localhost:8080/whoami   (repeat to see different machineName values)
+# =============================================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: basic-api-deployment
+  labels:
+    app: basic-api
+    stage: "1"
+spec:
+  replicas: 3
+
+  selector:
+    matchLabels:
+      app: basic-api
+
+  template:
+    metadata:
+      labels:
+        app: basic-api
+    spec:
+      containers:
+        - name: basic-api
+          image: workshop/basic-api:v1
+          imagePullPolicy: IfNotPresent  # use locally loaded image (Rancher Desktop)
+
+          ports:
+            - containerPort: 8080
+              protocol: TCP
+
+          # ---------------------------------------------------------------
+          # Health probes
+          # ---------------------------------------------------------------
+          livenessProbe:
+            httpGet:
+              path: /whoami
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 3
+
+          readinessProbe:
+            httpGet:
+              path: /whoami
+              port: 8080
+            initialDelaySeconds: 3
+            periodSeconds: 5
+
+          # ---------------------------------------------------------------
+          # Resource requests & limits
+          # ---------------------------------------------------------------
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "250m"
+              memory: "256Mi"

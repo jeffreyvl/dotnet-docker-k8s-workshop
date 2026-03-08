@@ -1,0 +1,33 @@
+# =============================================================================
+# service.yaml  -  Exposes the SecureApi Deployment via a LoadBalancer Service
+#
+# KEY CONCEPTS DEMONSTRATED:
+#   - type: LoadBalancer  → On Rancher Desktop (local) this provisions a
+#                           localhost port you can curl immediately.
+#                           On a cloud provider (AKS, EKS, GKE) it provisions
+#                           an external IP from the cloud load balancer.
+#   - selector            → Must match the pod labels in deployment.yaml.
+#   - port 80 → 8080      → The Service listens on port 80 and forwards to
+#                           the container's port 8080.
+#
+# Apply:  kubectl apply -f service.yaml
+# Check:  kubectl get svc secure-api-service
+# Test:   curl http://localhost/secret   (after EXTERNAL-IP shows <pending> → localhost on Rancher)
+# =============================================================================
+apiVersion: v1
+kind: Service
+metadata:
+  name: secure-api-service
+  labels:
+    app: secure-api
+spec:
+  type: LoadBalancer
+
+  selector:
+    app: secure-api               # routes traffic to pods labelled app=secure-api
+
+  ports:
+    - name: http
+      protocol: TCP
+      port: 8080                   # port exposed externally / within the cluster
+      targetPort: 8080           # port the container actually listens on

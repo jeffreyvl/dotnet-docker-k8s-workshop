@@ -1,0 +1,37 @@
+# =============================================================================
+# .dockerignore — Workshop.BasicApi
+# Prevents build/IDE/OS artefacts from being sent to the Docker daemon.
+# Keeps the build context small and the image clean.
+# =============================================================================
+
+# .NET build artefacts
+bin/
+obj/
+
+# Kubernetes manifests (not part of the app image)
+k8s/
+
+# IDE & editor directories
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Git metadata
+.git/
+.gitignore
+.gitattributes
+
+# Documentation (not needed at runtime)
+*.md
+
+# Logs & temp
+*.log
+*.tmp
+tmp*/
